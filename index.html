@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Nike Chat - Ludo Game Fixed</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #075e54;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Main App */
+        .app-container {
+            display: none;
+            height: 100vh;
+            flex-direction: column;
+            background: #111b21;
+        }
+
+        /* Header */
+        .header {
+            background: #075e54;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #075e54;
+        }
+
+        .user-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .header-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* Users Bar */
+        .users-bar {
+            background: #111b21;
+            padding: 8px 16px;
+            overflow-x: auto;
+            white-space: nowrap;
+            flex-shrink: 0;
+            border-bottom: 1px solid #2a3942;
+        }
+
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #202c33;
+            color: #e9edef;
+            padding: 6px 14px;
+            border-radius: 30px;
+            margin-right: 8px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .user-chip.active {
+            background: #25D366;
+            color: #111b21;
+        }
+
+        /* Messages Area */
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: #0b141a;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 8px 12px;
+            border-radius: 18px;
+            margin-bottom: 4px;
+            word-wrap: break-word;
+            font-size: 14px;
+            animation: fadeIn 0.2s;
+        }
+
+        .message.sent {
+            background: #005c4b;
+            color: #e9edef;
+            margin-left: auto;
+        }
+
+        .message.received {
+            background: #202c33;
+            color: #e9edef;
+            margin-right: auto;
+        }
+
+        .message-name {
+            font-size: 11px;
+            font-weight: bold;
+            color: #25D366;
+            margin-bottom: 3px;
+        }
+
+        .message-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 4px;
+            margin-top: 3px;
+        }
+
+        .message-time {
+            font-size: 10px;
+            color: #8696a0;
+        }
+
+        /* Typing Status */
+        .typing-status {
+            background: #111b21;
+            padding: 6px 16px;
+            font-size: 12px;
+            color: #8696a0;
+            min-height: 32px;
+            flex-shrink: 0;
+            border-top: 1px solid #2a3942;
+        }
+
+        /* Input Area */
+        .input-area {
+            background: #202c33;
+            padding: 10px 16px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+            background: #2a3942;
+            color: #e9edef;
+        }
+
+        .send-btn {
+            background: #25D366;
+            border: none;
+            color: #111b21;
+            padding: 8px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            background: #202c33;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 16px;
+            border-top: 1px solid #2a3942;
+            flex-shrink: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            color: #aebac1;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .nav-item.active {
+            color: #25D366;
+        }
+
+        /* Ludo Game Modal */
+        .ludo-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #2d5a2c;
+            z-index: 2000;
+            flex-direction: column;
+        }
+
+        .ludo-header {
+            background: #1a3a19;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ludo-board {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            background: #f5e6c8;
+        }
+
+        .board-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 1;
+            background: #f5e6c8;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+        }
+
+        .ludo-controls {
+            background: #1a3a19;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .dice {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .dice:active {
+            transform: scale(0.95);
+        }
+
+        .roll-btn {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .turn-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .turn-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+
+        .turn-color.green { background: #4caf50; }
+        .turn-color.yellow { background: #ffeb3b; }
+        .turn-color.red { background: #f44336; }
+        .turn-color.blue { background: #2196f3; }
+
+        .close-game {
+            background: #dc3545;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #075e54;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        .login-card {
+            background: white;
+            padding: 35px 25px;
+            border-radius: 30px;
+            text-align: center;
+            width: 85%;
+            max-width: 320px;
+        }
+
+        .login-card h1 {
+            color: #075e54;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 14px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .login-card button {
+            background: #075e54;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 30px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        /* Video Call */
+        .video-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 3000;
+        }
+
+        .remote-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .local-video {
+            position: absolute;
+            bottom: 80px;
+            right: 15px;
+            width: 100px;
+            height: 140px;
+            border-radius: 12px;
+            border: 2px solid #25D366;
+            object-fit: cover;
+        }
+
+        .call-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .call-controls button {
+            background: rgba(30,30,35,0.9);
+            border: none;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+
+        .call-controls .end {
+            background: #dc3545;
+        }
+
+        .incoming-call {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2500;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .incoming-card {
+            background: #202c33;
+            padding: 35px;
+            border-radius: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .incoming-card button {
+            padding: 12px 25px;
+            margin: 10px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+        }
+        .accept { background: #25D366; color: white; }
+        .reject { background: #dc3545; color: white; }
+
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #202c33;
+            color: #e9edef;
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-size: 13px;
+            z-index: 3500;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-screen" id="loginScreen">
+    <div class="login-card">
+        <h1>🎲 Nike Chat Pro</h1>
+        <p>Chat + Ludo Game + Video Call</p>
+        <input type="text" id="username" placeholder="Your name" maxlength="20">
+        <input type="text" id="roomCode" placeholder="Room code" maxlength="4" value="1234">
+        <button onclick="joinChat()">✨ Join Chat ✨</button>
+    </div>
+</div>
+
+<!-- Main App -->
+<div class="app-container" id="appContainer">
+    <div class="header">
+        <div class="user-info">
+            <div class="user-avatar" id="userAvatar"></div>
+            <div class="user-name" id="userName"></div>
+        </div>
+        <div class="header-actions">
+            <button class="header-btn" onclick="openLudoGame()">🎲</button>
+            <button class="header-btn" onclick="makeCall('video')">📹</button>
+        </div>
+    </div>
+    
+    <div class="users-bar" id="usersBar">
+        <span style="color:#8696a0;">Loading...</span>
+    </div>
+    
+    <div class="messages-area" id="messagesArea">
+        <div style="text-align:center;color:#8696a0;padding:30px;">👋 Select a contact to start chatting</div>
+    </div>
+    
+    <div class="typing-status" id="typingStatus"></div>
+    
+    <div class="input-area">
+        <input type="text" id="msgInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendMessage()" onkeydown="startTyping()" onkeyup="stopTyping()">
+        <button class="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+    
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('chats')">💬 Chats</button>
+        <button class="nav-item" onclick="openLudoGame()">🎲 Ludo</button>
+        <button class="nav-item" onclick="makeCall('video')">📞 Call</button>
+    </div>
+</div>
+
+<!-- Ludo Game Modal -->
+<div class="ludo-modal" id="ludoModal">
+    <div class="ludo-header">
+        <h2>🎲 LUDO KING</h2>
+        <button class="close-game" onclick="closeLudoGame()">✕ Close</button>
+    </div>
+    <div class="ludo-board">
+        <div class="board-container">
+            <canvas id="ludoCanvas" width="500" height="500"></canvas>
+        </div>
+    </div>
+    <div class="ludo-controls">
+        <div class="turn-indicator">
+            <span>Turn:</span>
+            <div class="turn-color" id="turnColor"></div>
+            <span id="turnName">Green</span>
+        </div>
+        <div class="dice" id="dice" onclick="rollDice()">
+            <span id="diceValue">🎲</span>
+        </div>
+        <button class="roll-btn" onclick="rollDice()">ROLL DICE</button>
+    </div>
+</div>
+
+<!-- Video Call -->
+<div class="video-modal" id="videoModal">
+    <video class="remote-video" id="remoteVideo" autoplay playsinline></video>
+    <video class="local-video" id="localVideo" autoplay muted playsinline></video>
+    <div class="call-controls">
+        <button onclick="toggleMicrophone()">🎤</button>
+        <button onclick="toggleCamera()">📹</button>
+        <button onclick="switchCamera()">🔄</button>
+        <button class="end" onclick="endCall()">🔴</button>
+    </div>
+</div>
+
+<!-- Incoming Call -->
+<div class="incoming-call" id="incomingCall">
+    <div class="incoming-card">
+        <h2>📞 Incoming Call</h2>
+        <p id="callerName"></p>
+        <button class="accept" onclick="acceptCall()">Accept</button>
+        <button class="reject" onclick="rejectCall()">Reject</button>
+    </div>
+</div>
+
+<script>
+    // ==================== Firebase Config ====================
+    const firebaseConfig = {
+        apiKey: "AIzaSyBZuW2L9FIbkdGPNC8e7f9Tr8ygepxTpYk",
+        authDomain: "socialsite-238815.firebaseapp.com",
+        databaseURL: "https://socialsite-238815-default-rtdb.firebaseio.com",
+        projectId: "socialsite-238815",
+        storageBucket: "socialsite-238815.firebasestorage.app",
+        messagingSenderId: "733894538955",
+        appId: "1:733894538955:web:92efe01ead27702136cd4e"
+    };
+    
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    
+    // ==================== Chat Variables ====================
+    let currentUser = "";
+    let currentRoom = "";
+    let targetUser = "";
+    let localStream = null;
+    let pc = null;
+    let activeCall = false;
+    let cameraMode = 'user';
+    let typingTimeout = null;
+    
+    // ==================== Ludo Game Variables (FIXED) ====================
+    let ludoCanvas, ctx;
+    let boardSize = 500;
+    let cellSize = boardSize / 15;
+    
+    // Token positions - Each color has 4 tokens
+    // Each token: { home: true/false, completed: false, position: index on path }
+    let gameState = {
+        green: { tokens: [0, 0, 0, 0], completed: [false, false, false, false], homeTokens: [true, true, true, true] },
+        yellow: { tokens: [0, 0, 0, 0], completed: [false, false, false, false], homeTokens: [true, true, true, true] },
+        red: { tokens: [0, 0, 0, 0], completed: [false, false, false, false], homeTokens: [true, true, true, true] },
+        blue: { tokens: [0, 0, 0, 0], completed: [false, false, false, false], homeTokens: [true, true, true, true] }
+    };
+    
+    let currentTurn = 'green';
+    let diceValue = 0;
+    let gameActive = true;
+    let winner = null;
+    let turnTimeout = null;
+    
+    // Path positions for each color (simplified - 52 steps)
+    const pathPositions = {
+        green: [[6,1],[6,2],[6,3],[6,4],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[12,5],[13,5],[14,5],[14,4],[14,3],[14,2],[14,1],[14,0],[13,0],[12,0],[11,0],[10,0],[9,0],[8,0],[7,0],[6,0],[5,0],[4,0],[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[0,11],[0,12],[0,13],[0,14],[1,14],[2,14],[3,14],[4,14],[5,14],[6,14]],
+        yellow: [[8,1],[8,2],[8,3],[8,4],[8,5],[9,5],[10,5],[11,5],[12,5],[13,5],[14,5],[14,4],[14,3],[14,2],[14,1],[14,0],[13,0],[12,0],[11,0],[10,0],[9,0],[8,0],[7,0],[6,0],[5,0],[4,0],[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[0,11],[0,12],[0,13],[0,14],[1,14],[2,14],[3,14],[4,14],[5,14],[6,14],[7,14]],
+        red: [[8,13],[8,12],[8,11],[8,10],[8,9],[7,9],[6,9],[5,9],[4,9],[3,9],[2,9],[1,9],[0,9],[0,10],[0,11],[0,12],[0,13],[0,14],[1,14],[2,14],[3,14],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14],[12,14],[13,14],[14,14],[14,13],[14,12],[14,11],[14,10],[14,9],[14,8],[14,7],[14,6],[14,5],[14,4],[14,3],[14,2],[14,1],[13,1],[12,1],[11,1],[10,1],[9,1],[8,1]],
+        blue: [[6,13],[6,12],[6,11],[6,10],[6,9],[5,9],[4,9],[3,9],[2,9],[1,9],[0,9],[0,10],[0,11],[0,12],[0,13],[0,14],[1,14],[2,14],[3,14],[4,14],[5,14],[6,14],[7,14],[8,14],[9,14],[10,14],[11,14],[12,14],[13,14],[14,14],[14,13],[14,12],[14,11],[14,10],[14,9],[14,8],[14,7],[14,6],[14,5],[14,4],[14,3],[14,2],[14,1],[13,1],[12,1],[11,1],[10,1],[9,1],[8,1],[7,1],[6,1]]
+    };
+    
+    function initLudoCanvas() {
+        ludoCanvas = document.getElementById('ludoCanvas');
+        ctx = ludoCanvas.getContext('2d');
+        drawBoard();
+    }
+    
+    function drawBoard() {
+        if(!ctx) return;
+        
+        // Clear board
+        ctx.fillStyle = '#f5e6c8';
+        ctx.fillRect(0, 0, boardSize, boardSize);
+        
+        // Draw grid lines
+        ctx.strokeStyle = '#8d6e63';
+        ctx.lineWidth = 2;
+        for(let i = 0; i <= 15; i++) {
+            ctx.beginPath();
+            ctx.moveTo(i * cellSize, 0);
+            ctx.lineTo(i * cellSize, boardSize);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(0, i * cellSize);
+            ctx.lineTo(boardSize, i * cellSize);
+            ctx.stroke();
+        }
+        
+        // Draw colored home areas
+        ctx.fillStyle = '#4caf50';
+        ctx.fillRect(0, 0, 6 * cellSize, 6 * cellSize);
+        
+        ctx.fillStyle = '#ffeb3b';
+        ctx.fillRect(9 * cellSize, 0, 6 * cellSize, 6 * cellSize);
+        
+        ctx.fillStyle = '#f44336';
+        ctx.fillRect(9 * cellSize, 9 * cellSize, 6 * cellSize, 6 * cellSize);
+        
+        ctx.fillStyle = '#2196f3';
+        ctx.fillRect(0, 9 * cellSize, 6 * cellSize, 6 * cellSize);
+        
+        // Center square
+        ctx.fillStyle = '#8d6e63';
+        ctx.fillRect(6 * cellSize, 6 * cellSize, 3 * cellSize, 3 * cellSize);
+        
+        // Draw paths
+        ctx.fillStyle = '#e8d5b5';
+        for(let i = 6; i <= 8; i++) {
+            for(let j = 0; j < 6; j++) {
+                ctx.fillRect(i * cellSize, j * cellSize, cellSize, cellSize);
+                ctx.fillRect(i * cellSize, 9 * cellSize + j * cellSize, cellSize, cellSize);
+                ctx.fillRect(j * cellSize, i * cellSize, cellSize, cellSize);
+                ctx.fillRect(9 * cellSize + j * cellSize, i * cellSize, cellSize, cellSize);
+            }
+        }
+        
+        // Draw all tokens
+        drawTokens();
+    }
+    
+    function drawTokens() {
+        // Draw Green tokens
+        drawColorTokens('green', 1, 1);
+        // Draw Yellow tokens
+        drawColorTokens('yellow', 12, 1);
+        // Draw Red tokens
+        drawColorTokens('red', 12, 12);
+        // Draw Blue tokens
+        drawColorTokens('blue', 1, 12);
+        
+        // Draw tokens on path
+        drawPathTokens();
+    }
+    
+    function drawColorTokens(color, homeX, homeY) {
+        const positions = [[0,0],[0,1],[1,0],[1,1]];
+        for(let i = 0; i < 4; i++) {
+            if(gameState[color].homeTokens[i]) {
+                let x = (homeX + positions[i][0]) * cellSize + cellSize/4;
+                let y = (homeY + positions[i][1]) * cellSize + cellSize/4;
+                ctx.fillStyle = color === 'green' ? '#4caf50' : (color === 'yellow' ? '#ffeb3b' : (color === 'red' ? '#f44336' : '#2196f3'));
+                ctx.beginPath();
+                ctx.arc(x + cellSize/4, y + cellSize/4, cellSize/3, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(x + cellSize/4, y + cellSize/4, cellSize/6, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+        }
+    }
+    
+    function drawPathTokens() {
+        for(let color of ['green', 'yellow', 'red', 'blue']) {
+            for(let i = 0; i < 4; i++) {
+                if(!gameState[color].homeTokens[i] && !gameState[color].completed[i]) {
+                    let pos = gameState[color].tokens[i];
+                    if(pos < pathPositions[color].length) {
+                        let coord = pathPositions[color][pos];
+                        let x = coord[0] * cellSize + cellSize/4;
+                        let y = coord[1] * cellSize + cellSize/4;
+                        ctx.fillStyle = color === 'green' ? '#4caf50' : (color === 'yellow' ? '#ffeb3b' : (color === 'red' ? '#f44336' : '#2196f3'));
+                        ctx.beginPath();
+                        ctx.arc(x + cellSize/4, y + cellSize/4, cellSize/3, 0, 2 * Math.PI);
+                        ctx.fill();
+                        ctx.fillStyle = 'white';
+                        ctx.beginPath();
+                        ctx.arc(x + cellSize/4, y + cellSize/4, cellSize/6, 0, 2 * Math.PI);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+    }
+    
+    function rollDice() {
+        if(!gameActive) {
+            showToast("Game over! " + winner + " wins!");
+            return;
+        }
+        
+        if(currentTurn !== 'green') {
+            showToast("Wait for your turn!");
+            return;
+        }
+        
+        diceValue = Math.floor(Math.random() * 6) + 1;
+        document.getElementById('diceValue').innerHTML = diceValue;
+        
+        // Animate dice
+        const diceEl = document.getElementById('dice');
+        diceEl.style.transform = 'scale(0.9)';
+        setTimeout(() => diceEl.style.transform = 'scale(1)', 100);
+        
+        showToast(`You rolled ${diceValue}!`);
+        
+        // Check if any token can move
+        let moved = false;
+        
+        // Check if can bring out a new token
+        if(diceValue === 6) {
+            for(let i = 0; i < 4; i++) {
+                if(gameState.green.homeTokens[i]) {
+                    gameState.green.homeTokens[i] = false;
+                    gameState.green.tokens[i] = 0;
+                    moved = true;
+                    showToast("Token out!");
+                    drawBoard();
+                    break;
+                }
+            }
+        }
+        
+        // Move existing tokens
+        if(!moved) {
+            for(let i = 0; i < 4; i++) {
+                if(!gameState.green.homeTokens[i] && !gameState.green.completed[i]) {
+                    let newPos = gameState.green.tokens[i] + diceValue;
+                    if(newPos < pathPositions.green.length) {
+                        gameState.green.tokens[i] = newPos;
+                        moved = true;
+                        showToast(`Token moved to position ${newPos}`);
+                        drawBoard();
+                        break;
+                    } else if(newPos === pathPositions.green.length) {
+                        gameState.green.completed[i] = true;
+                        moved = true;
+                        showToast("🎉 Token completed!");
+                        drawBoard();
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Check win
+        if(gameState.green.completed.every(c => c === true)) {
+            gameActive = false;
+            winner = "Green (YOU)";
+            showToast("🎉 YOU WIN THE GAME! 🎉");
+            return;
+        }
+        
+        // Switch turn if no extra turn
+        if(diceValue !== 6) {
+            nextTurn();
+        } else {
+            showToast("Extra turn! Roll again!");
+        }
+        
+        // AI move after player
+        if(gameActive && currentTurn !== 'green') {
+            setTimeout(() => makeAIMove(), 800);
+        }
+    }
+    
+    function makeAIMove() {
+        if(!gameActive) return;
+        
+        diceValue = Math.floor(Math.random() * 6) + 1;
+        document.getElementById('diceValue').innerHTML = diceValue;
+        showToast(`${currentTurn.toUpperCase()} rolled ${diceValue}`);
+        
+        let moved = false;
+        
+        // Try to bring out new token
+        if(diceValue === 6) {
+            for(let i = 0; i < 4; i++) {
+                if(gameState[currentTurn].homeTokens[i]) {
+                    gameState[currentTurn].homeTokens[i] = false;
+                    gameState[currentTurn].tokens[i] = 0;
+                    moved = true;
+                    showToast(`${currentTurn} token out!`);
+                    drawBoard();
+                    break;
+                }
+            }
+        }
+        
+        // Move existing tokens
+        if(!moved) {
+            for(let i = 0; i < 4; i++) {
+                if(!gameState[currentTurn].homeTokens[i] && !gameState[currentTurn].completed[i]) {
+                    let newPos = gameState[currentTurn].tokens[i] + diceValue;
+                    if(newPos < pathPositions[currentTurn].length) {
+                        gameState[currentTurn].tokens[i] = newPos;
+                        moved = true;
+                        drawBoard();
+                        break;
+                    } else if(newPos === pathPositions[currentTurn].length) {
+                        gameState[currentTurn].completed[i] = true;
+                        moved = true;
+                        drawBoard();
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Check win
+        if(gameState[currentTurn].completed.every(c => c === true)) {
+            gameActive = false;
+            winner = currentTurn.toUpperCase();
+            showToast(`🎉 ${winner.toUpperCase()} WINS THE GAME! 🎉`);
+            return;
+        }
+        
+        // Next turn
+        if(diceValue !== 6) {
+            nextTurn();
+        } else {
+            showToast(`${currentTurn} gets extra turn!`);
+            if(gameActive && currentTurn !== 'green') {
+                setTimeout(() => makeAIMove(), 800);
+            }
+        }
+        
+        if(gameActive && currentTurn !== 'green') {
+            setTimeout(() => makeAIMove(), 800);
+        }
+    }
+    
+    function nextTurn() {
+        const turns = ['green', 'yellow', 'red', 'blue'];
+        let currentIndex = turns.indexOf(currentTurn);
+        currentIndex = (currentIndex + 1) % 4;
+        currentTurn = turns[currentIndex];
+        
+        updateTurnDisplay();
+        drawBoard();
+        
+        // Auto AI move if not player's turn
+        if(gameActive && currentTurn !== 'green') {
+            setTimeout(() => makeAIMove(), 500);
+        }
+    }
+    
+    function updateTurnDisplay() {
+        const turnColor = document.getElementById('turnColor');
+        const turnName = document.getElementById('turnName');
+        turnColor.className = `turn-color ${currentTurn}`;
+        turnName.innerText = currentTurn.charAt(0).toUpperCase() + currentTurn.slice(1);
+    }
+    
+    function resetGame() {
+        gameState = {
+            green: { tokens: [0, 0, 0, 0], completed: [false, false, false, false], homeTokens: [true, true, true, true] },
+            yellow: { tokens: [0, 0, 0, 0], completed: [false, false, false, false], homeTokens: [true, true, true, true] },
+            red: { tokens: [0, 0, 0, 0], completed: [false, false, false, false], homeTokens: [true, true, true, true] },
+            blue: { tokens: [0, 0, 0, 0], completed: [false, false, false, false], homeTokens: [true, true, true, true] }
+        };
+        currentTurn = 'green';
+        diceValue = 0;
+        gameActive = true;
+        winner = null;
+        document.getElementById('diceValue').innerHTML = '🎲';
+        updateTurnDisplay();
+        drawBoard();
+        showToast("Game reset! Green starts!");
+    }
+    
+    function openLudoGame() {
+        resetGame();
+        initLudoCanvas();
+        document.getElementById('ludoModal').style.display = 'flex';
+    }
+    
+    function closeLudoGame() {
+        document.getElementById('ludoModal').style.display = 'none';
+    }
+    
+    // ==================== Chat Functions ====================
+    function joinChat() {
+        let name = document.getElementById('username').value.trim();
+        let room = document.getElementById('roomCode').value.trim();
+        if(!name) { alert("Enter your name!"); return; }
+        if(!room) room = "1234";
+        
+        currentUser = name;
+        currentRoom = room;
+        
+        document.getElementById('userName').innerHTML = name;
+        document.getElementById('userAvatar').innerHTML = name.charAt(0).toUpperCase();
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('appContainer').style.display = 'flex';
+        
+        const userRef = db.ref('rooms/' + currentRoom + '/users/' + currentUser);
+        userRef.set({ name: currentUser, online: true, lastSeen: Date.now() });
+        userRef.onDisconnect().set({ name: currentUser, online: false, lastSeen: Date.now() });
+        
+        db.ref('rooms/' + currentRoom + '/users').on('value', (snap) => {
+            let users = snap.val() || {};
+            let userList = Object.keys(users);
+            let bar = document.getElementById('usersBar');
+            if(userList.length <= 1) {
+                bar.innerHTML = '<span style="color:#8696a0;">🤔 No one online</span>';
+            } else {
+                bar.innerHTML = userList.map(u => `
+                    <span class="user-chip ${targetUser === u ? 'active' : ''}" onclick="selectUser('${u}')">
+                        ${u} ${u === currentUser ? '(You)' : ''}
+                    </span>
+                `).join('');
+            }
+        });
+        
+        db.ref('rooms/' + currentRoom + '/messages').limitToLast(50).on('child_added', (snap) => {
+            const msg = snap.val();
+            if(!msg.deleted && (msg.from === currentUser || msg.to === currentUser)) {
+                if(!targetUser || (msg.from === targetUser || msg.to === targetUser)) {
+                    displayMessage(msg, snap.key, msg.from === currentUser);
+                }
+            }
+        });
+        
+        setupTypingListener();
+        setupSignaling();
+        
+        showToast("Connected to chat!");
+    }
+    
+    function selectUser(user) {
+        if(user === currentUser) return;
+        targetUser = user;
+        showToast(`Chatting with ${user}`);
+        document.querySelectorAll('.user-chip').forEach(el => {
+            el.classList.remove('active');
+            if(el.innerText.includes(user)) el.classList.add('active');
+        });
+        
+        const area = document.getElementById('messagesArea');
+        area.innerHTML = '<div style="text-align:center;color:#8696a0;padding:30px;">Loading messages...</div>';
+        
+        db.ref('rooms/' + currentRoom + '/messages').orderByChild('timestamp').once('value', (snap) => {
+            area.innerHTML = '';
+            const messages = [];
+            snap.forEach(child => {
+                const msg = child.val();
+                if((msg.from === currentUser && msg.to === targetUser) || 
+                   (msg.from === targetUser && msg.to === currentUser)) {
+                    messages.push({ key: child.key, ...msg });
+                }
+            });
+            messages.sort((a,b) => a.timestamp - b.timestamp);
+            messages.forEach(msg => {
+                displayMessage(msg, msg.key, msg.from === currentUser);
+            });
+            if(messages.length === 0) {
+                area.innerHTML = '<div style="text-align:center;color:#8696a0;padding:30px;">No messages yet. Send a message!</div>';
+            }
+        });
+    }
+    
+    function sendMessage() {
+        let input = document.getElementById('msgInput');
+        let text = input.value.trim();
+        if(!text) return;
+        if(!targetUser) { showToast("Select a contact first!"); return; }
+        
+        stopTyping();
+        
+        const msg = {
+            text: text,
+            from: currentUser,
+            to: targetUser,
+            time: new Date().toLocaleTimeString(),
+            timestamp: Date.now(),
+            status: 'sent'
+        };
+        
+        db.ref('rooms/' + currentRoom + '/messages').push(msg);
+        input.value = '';
+    }
+    
+    function displayMessage(msg, msgKey, isSent) {
+        let area = document.getElementById('messagesArea');
+        if(area.children[0]?.innerText.includes("Loading messages")) area.innerHTML = '';
+        if(area.children[0]?.innerText.includes("No messages yet")) area.innerHTML = '';
+        
+        let div = document.createElement('div');
+        div.className = `message ${isSent ? 'sent' : 'received'}`;
+        div.id = `msg-${msgKey}`;
+        div.innerHTML = `
+            <div class="message-name">${escapeHtml(msg.from)}</div>
+            <div class="message-text">${escapeHtml(msg.text)}</div>
+            <div class="message-footer">
+                <span class="message-time">${msg.time}</span>
+            </div>
+        `;
+        
+        area.appendChild(div);
+        area.scrollTop = area.scrollHeight;
+    }
+    
+    function startTyping() {
+        if(!targetUser) return;
+        if(typingTimeout) clearTimeout(typingTimeout);
+        db.ref('typing/' + currentRoom + '/' + targetUser).set({ user: currentUser, isTyping: true, time: Date.now() });
+        typingTimeout = setTimeout(() => stopTyping(), 3000);
+    }
+    
+    function stopTyping() {
+        if(!targetUser) return;
+        db.ref('typing/' + currentRoom + '/' + targetUser).set({ user: currentUser, isTyping: false, time: Date.now() });
+    }
+    
+    function setupTypingListener() {
+        db.ref('typing/' + currentRoom).on('value', (snap) => {
+            const data = snap.val() || {};
+            let typing = [];
+            for(let u in data) {
+                if(data[u].isTyping && data[u].user !== currentUser && Date.now() - data[u].time < 4000) {
+                    if(u === targetUser) typing.push(data[u].user);
+                }
+            }
+            const status = document.getElementById('typingStatus');
+            if(typing.length === 1) {
+                status.innerHTML = `✏️ ${typing[0]} is typing...`;
+                status.style.color = "#25D366";
+            } else {
+                status.innerHTML = "";
+            }
+        });
+    }
+    
+    function switchTab(tab) {
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => item.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+    
+    // ==================== Video Call ====================
+    function setupSignaling() {
+        db.ref('signaling/' + currentUser).on('child_added', async (snap) => {
+            const data = snap.val();
+            if(data.type === 'offer' && !activeCall) {
+                document.getElementById('incomingCall').style.display = 'flex';
+                document.getElementById('callerName').innerText = data.from;
+                pendingOffer = data;
+                snap.ref.remove();
+            } else if(data.type === 'answer' && pc) {
+                await pc.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: data.sdp }));
+                snap.ref.remove();
+            } else if(data.type === 'ice-candidate' && pc) {
+                await pc.addIceCandidate(new RTCIceCandidate(data.candidate));
+                snap.ref.remove();
+            } else if(data.type === 'end-call') {
+                endCall();
+                snap.ref.remove();
+            }
+        });
+    }
+    
+    function sendSignal(to, data) { db.ref('signaling/' + to).push(data); }
+    
+    async function makeCall(type) {
+        if(!targetUser) { showToast("Select a contact first!"); return; }
+        if(activeCall) return;
+        activeCall = true;
+        try {
+            localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === 'video' });
+            if(type === 'video') {
+                document.getElementById('localVideo').srcObject = localStream;
+                document.getElementById('videoModal').style.display = 'flex';
+            }
+            createPeerConnection();
+            localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            sendSignal(targetUser, { type: 'offer', from: currentUser, sdp: offer.sdp, callType: type });
+        } catch(e) { showToast("Cannot make call!"); endCall(); }
+    }
+    
+    async function acceptCall() {
+        document.getElementById('incomingCall').style.display = 'none';
+        activeCall = true; targetUser = pendingOffer.from;
+        try {
+            localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: pendingOffer.callType === 'video' });
+            if(pendingOffer.callType === 'video') {
+                document.getElementById('localVideo').srcObject = localStream;
+                document.getElementById('videoModal').style.display = 'flex';
+            }
+            createPeerConnection();
+            localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+            await pc.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: pendingOffer.sdp }));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            sendSignal(targetUser, { type: 'answer', from: currentUser, sdp: answer.sdp });
+            pendingOffer = null;
+        } catch(e) { endCall(); }
+    }
+    
+    function rejectCall() {
+        document.getElementById('incomingCall').style.display = 'none';
+        if(pendingOffer) sendSignal(pendingOffer.from, { type: 'end-call', from: currentUser });
+        pendingOffer = null;
+    }
+    
+    function createPeerConnection() {
+        pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+        pc.onicecandidate = (e) => { if(e.candidate) sendSignal(targetUser, { type: 'ice-candidate', from: currentUser, candidate: e.candidate }); };
+        pc.ontrack = (e) => { document.getElementById('remoteVideo').srcObject = e.streams[0]; };
+        pc.onconnectionstatechange = () => { if(pc?.connectionState === 'disconnected') endCall(); };
+    }
+    
+    function toggleMicrophone() {
+        if(localStream) {
+            const track = localStream.getAudioTracks()[0];
+            if(track) track.enabled = !track.enabled;
+        }
+    }
+    
+    function toggleCamera() {
+        if(localStream) {
+            const track = localStream.getVideoTracks()[0];
+            if(track) track.enabled = !track.enabled;
+        }
+    }
+    
+    async function switchCamera() {
+        cameraMode = cameraMode === 'user' ? 'environment' : 'user';
+        try {
+            const newStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: { exact: cameraMode } } });
+            const newTrack = newStream.getVideoTracks()[0];
+            const sender = pc.getSenders().find(s => s.track?.kind === 'video');
+            if(sender) sender.replaceTrack(newTrack);
+            localStream.getVideoTracks()[0].stop();
+            localStream.removeTrack(localStream.getVideoTracks()[0]);
+            localStream.addTrack(newTrack);
+            document.getElementById('localVideo').srcObject = localStream;
+        } catch(e) {}
+    }
+    
+    function endCall() {
+        if(pc) pc.close();
+        if(localStream) localStream.getTracks().forEach(t => t.stop());
+        if(activeCall && targetUser) sendSignal(targetUser, { type: 'end-call', from: currentUser });
+        activeCall = false;
+        document.getElementById('videoModal').style.display = 'none';
+        showToast("Call ended");
+    }
+    
+    function showToast(msg) {
+        let toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+    
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, m => {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+</script>
+</body>
+</html>
